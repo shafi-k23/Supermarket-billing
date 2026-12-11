@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperMarket</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!-- SPLIT-SCREEN TERMINAL LOGIN -->
+    <div id="login-screen" class="login-screen hidden no-print">
+        <div class="login-frame">
+            <div class="login-showcase">
+                <div class="showcase-brand">
+                    <img src="/images/store-logo.jpg" alt="Store Logo" class="store-logo-img" onerror="this.style.display='none'">
+                    <div>
+                        <span class="showcase-title" id="login-store-name">Supermarket POS</span>
+                        <span class="showcase-tag">Retail Terminal</span>
+                    </div>
+                </div>
+                <div class="showcase-art-wrap">
+                    <img src="/images/pos-hero.jpg" alt="POS Counter Illustration" class="showcase-art" onerror="this.style.display='none'">
+                </div>
+                <div class="showcase-pills">
+                    <span class="showcase-pill">GST Billing</span>
+                    <span class="showcase-pill">Live Stock</span>
+                    <span class="showcase-pill">Shift Drawer</span>
+                </div>
+            </div>
+
+            <div class="login-panel">
+                <div class="login-panel-inner">
+                    <div class="login-head">
+                        <h2>Sign In</h2>
+                    </div>
+
+                    <form id="login-form" class="login-form" novalidate>
+                        <div class="form-field">
+                            <label for="login-username">Username</label>
+                            <input type="text" id="login-username" class="input input-lg" placeholder="admin or cashier" autocomplete="username" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" class="input input-lg" placeholder="••••••••" autocomplete="current-password" required>
+                        </div>
+
+                        <div id="login-error" class="form-error hidden" role="alert"></div>
+
+                        <button type="submit" class="btn btn-emerald btn-block btn-lg" id="btn-login">
+                            Open Terminal
+                        </button>
+                    </form>
+
+                    <div class="demo-credentials">
+                        <span class="demo-title">Quick Access</span>
+                        <div class="demo-btn-row">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-demo-admin">Admin</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-demo-cashier">Cashier</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP WORKSPACE (LEFT RAIL + MAIN) -->
+    <div id="app-shell" class="app-shell hidden no-print">
+        <aside class="sidebar no-print" aria-label="Primary Navigation">
+            <div class="sidebar-top">
+                <div class="sidebar-brand" title="Supermarket POS">
+                    <img src="/images/store-logo.jpg" alt="Logo" class="sidebar-logo" onerror="this.style.display='none'">
+                    <div class="sidebar-brand-text">
+                        <strong id="header-store-name">Supermarket</strong>
+                        <span>POS v2</span>
+                    </div>
+                </div>
+
+                <nav class="side-nav">
+                    <button type="button" class="nav-tab active" data-view="dashboard" title="Overview" aria-label="Overview">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                        <span>Overview</span>
+                    </button>
+                    <button type="button" class="nav-tab" data-view="pos" title="Register" aria-label="Register">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M6 12h4m-4 4h2m6-4h4"/></svg>
+                        <span>Register</span>
+                    </button>
+                    <button type="button" class="nav-tab" data-view="products" title="Catalog" aria-label="Catalog">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+                        <span>Catalog</span>
+                    </button>
+                    <button type="button" class="nav-tab" data-view="sales" title="Orders & Returns" aria-label="Orders & Returns">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+                        <span>Orders</span>
+                    </button>
+                    <button type="button" class="nav-tab" data-view="shifts" title="Shifts" aria-label="Shifts">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        <span>Shifts</span>
+                    </button>
+                    <button type="button" class="nav-tab admin-only hidden" data-view="reports" title="Reports" aria-label="Reports">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m18 9-5 5-4-4-3 3"/></svg>
+                        <span>Reports</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="user-chip" id="user-chip">
+                    <div class="user-avatar" id="current-user-avatar">A</div>
+                    <div class="user-meta">
+                        <strong id="current-user-name">User</strong>
+                        <span id="current-user-role">ROLE</span>
+                    </div>
+                </div>
+                <button type="button" class="nav-tab logout-btn" id="btn-logout" title="Sign Out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="workspace">
+            <header class="topbar no-print">
+                <div class="topbar-left">
+                    <h2 id="topbar-view-title">Overview</h2>
+                    <span class="gstin-badge" id="header-store-gstin">GSTIN -</span>
+                </div>
+                <div class="topbar-right">
+                    <button type="button" id="shift-status-pill" class="shift-pill shift-closed">No Shift</button>
+                    <span id="live-clock" class="clock-pill"></span>
+                    <button type="button" class="btn btn-emerald btn-sm" data-goto="pos">+ New Bill</button>
+                </div>
+            </header>
+
+            <main class="main-content no-print">
+                <!-- OVERVIEW / DASHBOARD -->
+                <section id="view-dashboard" class="view active">
+                    <div class="kpi-grid">
+                        <article class="kpi-card">
+                            <div class="kpi-icon kpi-icon-emerald">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4.5 4.5 0 0 0 0-9"/></svg>
+                            </div>
+                            <div class="kpi-body">
+                                <span class="kpi-label">Net Sales Today</span>
+                                <strong class="kpi-value" id="kpi-today-net-sales">&#8377;0.00</strong>
+                                <span class="kpi-sub" id="kpi-today-gross-sub">Gross &#8377;0.00 &middot; GST &#8377;0.00</span>
+                            </div>
+                        </article>
+                        <article class="kpi-card">
+                            <div class="kpi-icon kpi-icon-blue">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 13h6"/></svg>
+                            </div>
+                            <div class="kpi-body">
+                                <span class="kpi-label">Invoices Today</span>
+                                <strong class="kpi-value" id="kpi-today-invoices">0</strong>
+                                <span class="kpi-sub" id="kpi-today-returns">0 returns</span>
+                            </div>
+                        </article>
+                        <article class="kpi-card">
+                            <div class="kpi-icon kpi-icon-violet">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+                            </div>
+                            <div class="kpi-body">
+                                <span class="kpi-label">Catalog SKUs</span>
+                                <strong class="kpi-value" id="kpi-total-products">0</strong>
+                                <span class="kpi-sub" id="kpi-active-products">0 active</span>
+                            </div>
+                        </article>
+                        <article class="kpi-card">
+                            <div class="kpi-icon kpi-icon-rose">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+                            </div>
+                            <div class="kpi-body">
+                                <span class="kpi-label">Out of Stock</span>
+                                <strong class="kpi-value" id="kpi-out-of-stock">0</strong>
+                                <span class="kpi-sub" id="kpi-low-stock">0 low (&le;5)</span>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="dashboard-panels">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Stock Alerts</h3>
+                                <button type="button" class="btn-link" data-goto="products">Catalog &rarr;</button>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th class="num">Stock</th>
+                                            <th class="right"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboard-alerts-body">
+                                        <tr><td colspan="3" class="empty-cell">Loading...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Recent Bills</h3>
+                                <button type="button" class="btn-link" data-goto="sales">All Orders &rarr;</button>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Invoice</th>
+                                            <th>Time</th>
+                                            <th class="num">Amount</th>
+                                            <th class="right"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboard-recent-sales-body">
+                                        <tr><td colspan="4" class="empty-cell">Loading...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- POS REGISTER -->
+                <section id="view-pos" class="view">
+                    <div class="pos-layout">
+                        <!-- Left: Search + Categories + Visual Product Grid -->
+                        <div class="pos-catalog-zone">
+                            <div class="pos-search-bar">
+                                <div class="search-input-wrap">
+                                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                    <input
+                                        type="search"
+                                        id="pos-search-input"
+                                        class="input search-input"
+                                        placeholder="Scan barcode or search item (F2)..."
+                                        autocomplete="off">
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" id="pos-search-clear">Clear</button>
+                            </div>
+
+                            <div id="pos-category-pills" class="category-pills"></div>
+                            <div id="pos-product-grid" class="product-grid"></div>
+                        </div>
+
+                        <!-- Right: Active Order Ticket & Checkout -->
+                        <aside class="panel pos-ticket-dock">
+                            <div class="ticket-header">
+                                <div>
+                                    <h3>Current Ticket</h3>
+                                    <span class="muted" id="cart-item-summary">0 items</span>
+                                </div>
+                                <div class="ticket-header-actions">
+                                    <button type="button" class="btn btn-secondary btn-xs" id="btn-toggle-gstin" title="Optional Customer GSTIN">+ GSTIN</button>
+                                    <button type="button" class="btn btn-ghost btn-xs" id="btn-clear-cart" title="Clear Cart">Clear</button>
+                                </div>
+                            </div>
+
+                            <div id="pos-customer-panel" class="customer-gst-drawer hidden">
+                                <input type="text" id="pos-customer-name" class="input input-sm" maxlength="120" placeholder="Customer Name (optional)">
+                                <input type="text" id="pos-customer-gstin" class="input input-sm gstin-input" maxlength="15" placeholder="GSTIN e.g. 29ABCDE1234F1Z5">
+                            </div>
+
+                            <div id="pos-cart-list" class="ticket-items">
+                                <div class="ticket-empty">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+                                    <span>Tap items or scan barcode</span>
+                                </div>
+                            </div>
+
+                            <form id="pos-checkout-form" class="ticket-footer" novalidate>
+                                <div class="totals-grid">
+                                    <div class="summary-row">
+                                        <span>Subtotal</span>
+                                        <strong id="pos-subtotal">&#8377;0.00</strong>
+                                    </div>
+                                    <div class="summary-row">
+                                        <label for="pos-discount">Discount (&#8377;)</label>
+                                        <input type="number" id="pos-discount" class="input num-input input-xs" min="0" step="0.01" value="0.00">
+                                    </div>
+                                    <div class="summary-row summary-muted">
+                                        <span>Taxable / GST Incl.</span>
+                                        <span><span id="pos-taxable">&#8377;0.00</span> / <span id="pos-gst-total">&#8377;0.00</span></span>
+                                    </div>
+                                    <div class="summary-row summary-grand">
+                                        <span>Total</span>
+                                        <strong id="pos-total-payable">&#8377;0.00</strong>
+                                    </div>
+                                </div>
+
+                                <div class="cash-pad">
+                                    <div class="quick-cash-row">
+                                        <button type="button" class="chip chip-primary" id="btn-exact-cash">Exact</button>
+                                        <button type="button" class="chip quick-cash" data-amount="100">&#8377;100</button>
+                                        <button type="button" class="chip quick-cash" data-amount="200">&#8377;200</button>
+                                        <button type="button" class="chip quick-cash" data-amount="500">&#8377;500</button>
+                                        <button type="button" class="chip quick-cash" data-amount="2000">&#8377;2000</button>
+                                    </div>
+                                    <div class="cash-input-line">
+                                        <div class="cash-field">
+                                            <label for="pos-cash-received">Cash (F9)</label>
+                                            <input type="number" id="pos-cash-received" class="input num-input" min="0" step="0.01" placeholder="0.00" required>
+                                        </div>
+                                        <div class="change-pill" id="pos-change-row">
+                                            <span>Change</span>
+                                            <strong id="pos-change-amount">&#8377;0.00</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="pos-validation-error" class="form-error hidden" role="alert"></div>
+
+                                <button type="submit" class="btn btn-emerald btn-block btn-lg" id="btn-complete-sale">
+                                    Pay &amp; Print
+                                </button>
+                            </form>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- CATALOG / PRODUCTS -->
+                <section id="view-products" class="view">
+                    <div class="panel">
+                        <div class="toolbar">
+                            <input type="search" id="products-search-input" class="input" placeholder="Search name, SKU, or barcode...">
+                            <select id="products-filter-select" class="input select-sm" aria-label="Filter products">
+                                <option value="all">All Items</option>
+                                <option value="active">Active</option>
+                                <option value="out">Out of Stock</option>
+                                <option value="low">Low Stock (&le;5)</option>
+                            </select>
+                            <button type="button" class="btn btn-secondary" id="btn-refresh-products">Refresh</button>
+                            <button type="button" class="btn btn-emerald" id="btn-open-add-product">+ Add Item</button>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>SKU / Barcode</th>
+                                        <th>HSN</th>
+                                        <th class="num">GST</th>
+                                        <th class="num">Price</th>
+                                        <th class="num">Stock</th>
+                                        <th>Status</th>
+                                        <th class="admin-only hidden right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="products-table-body">
+                                    <tr><td colspan="8" class="empty-cell">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ORDERS / SALES & RETURNS -->
+                <section id="view-sales" class="view">
+                    <div class="view-subbar">
+                        <div class="subtab-group" role="tablist">
+                            <button type="button" class="subtab active" data-sales-subtab="invoices">Invoices</button>
+                            <button type="button" class="subtab" data-sales-subtab="returns">Returns</button>
+                        </div>
+                    </div>
+
+                    <div id="sales-subview-invoices" class="panel">
+                        <div class="toolbar">
+                            <input type="search" id="sales-search-input" class="input" placeholder="Search invoice #, customer, or GSTIN...">
+                            <button type="button" class="btn btn-secondary" id="btn-refresh-sales">Refresh</button>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice</th>
+                                        <th>Date</th>
+                                        <th>Customer</th>
+                                        <th>Counter</th>
+                                        <th class="num">Items</th>
+                                        <th class="num">GST</th>
+                                        <th class="num">Total</th>
+                                        <th class="num">Refunded</th>
+                                        <th class="right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sales-table-body">
+                                    <tr><td colspan="9" class="empty-cell">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="sales-subview-returns" class="panel hidden">
+                        <div class="toolbar">
+                            <input type="search" id="returns-search-input" class="input" placeholder="Search return #, invoice #, or reason...">
+                            <button type="button" class="btn btn-secondary" id="btn-refresh-returns">Refresh</button>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Return #</th>
+                                        <th>Invoice</th>
+                                        <th>Date</th>
+                                        <th>Reason</th>
+                                        <th>Staff</th>
+                                        <th class="num">GST Rev.</th>
+                                        <th class="num">Refund</th>
+                                        <th class="right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="returns-table-body">
+                                    <tr><td colspan="8" class="empty-cell">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SHIFTS & COUNTERS -->
+                <section id="view-shifts" class="view">
+                    <div class="shift-top-grid">
+                        <div class="panel" id="active-shift-panel">
+                            <div class="panel-header">
+                                <h3>Active Drawer</h3>
+                                <button type="button" class="btn btn-secondary btn-xs" id="btn-refresh-shifts">Refresh</button>
+                            </div>
+                            <div id="active-shift-content">
+                                <p class="muted">Loading...</p>
+                            </div>
+                        </div>
+
+                        <div class="panel admin-only hidden" id="counters-admin-panel">
+                            <div class="panel-header">
+                                <h3>Counters &amp; Staff</h3>
+                            </div>
+                            <div>
+                                <form id="counter-form" class="inline-form">
+                                    <input type="text" id="counter-code" class="input" maxlength="20" placeholder="CTR-03" required>
+                                    <input type="text" id="counter-name" class="input" maxlength="80" placeholder="Counter Name" required>
+                                    <button type="submit" class="btn btn-primary btn-sm">+ Counter</button>
+                                </form>
+                                <div id="counters-list" class="mini-list"></div>
+                            </div>
+                            <div class="divider-top">
+                                <form id="user-form" class="inline-form">
+                                    <input type="text" id="new-user-username" class="input" placeholder="Username" required>
+                                    <input type="text" id="new-user-fullname" class="input" placeholder="Full Name" required>
+                                    <input type="password" id="new-user-password" class="input" placeholder="Password" required>
+                                    <select id="new-user-role" class="input">
+                                        <option value="CASHIER">CASHIER</option>
+                                        <option value="ADMIN">ADMIN</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">+ Staff</button>
+                                </form>
+                                <div id="users-list" class="mini-list"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel" style="margin-top: 18px;">
+                        <div class="panel-header"><h3>Shift History</h3></div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Shift</th>
+                                        <th>Counter</th>
+                                        <th>Staff</th>
+                                        <th>Status</th>
+                                        <th>Opened</th>
+                                        <th>Closed</th>
+                                        <th class="num">Float</th>
+                                        <th class="num">Sales</th>
+                                        <th class="num">Refunds</th>
+                                        <th class="num">Expected</th>
+                                        <th class="num">Actual</th>
+                                        <th class="num">Variance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="shifts-table-body">
+                                    <tr><td colspan="12" class="empty-cell">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- REPORTS (ADMIN) -->
+                <section id="view-reports" class="view">
+                    <div class="panel" style="margin-bottom: 18px;">
+                        <div class="toolbar">
+                            <input type="date" id="report-from" class="input select-sm" aria-label="From date">
+                            <input type="date" id="report-to" class="input select-sm" aria-label="To date">
+                            <button type="button" class="btn btn-primary" id="btn-run-report">Apply</button>
+                            <button type="button" class="chip" data-report-preset="today">Today</button>
+                            <button type="button" class="chip" data-report-preset="7d">7 Days</button>
+                            <button type="button" class="chip" data-report-preset="month">Month</button>
+                            <div style="margin-left: auto; display: flex; gap: 8px;">
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-sales-csv">Sales CSV</button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-gst-csv">GST CSV</button>
+                            </div>
+                        </div>
+
+                        <div class="kpi-grid" style="margin-bottom: 0;">
+                            <article class="kpi-card">
+                                <div class="kpi-body">
+                                    <span class="kpi-label">Net Revenue</span>
+                                    <strong class="kpi-value" id="rep-net-revenue">&#8377;0.00</strong>
+                                    <span class="kpi-sub" id="rep-sales-sub">Sales &#8377;0.00</span>
+                                </div>
+                            </article>
+                            <article class="kpi-card">
+                                <div class="kpi-body">
+                                    <span class="kpi-label">Net GST</span>
+                                    <strong class="kpi-value" id="rep-total-gst">&#8377;0.00</strong>
+                                    <span class="kpi-sub" id="rep-taxable-sub">Taxable &#8377;0.00</span>
+                                </div>
+                            </article>
+                            <article class="kpi-card">
+                                <div class="kpi-body">
+                                    <span class="kpi-label">Bills / Avg</span>
+                                    <strong class="kpi-value" id="rep-invoice-count">0</strong>
+                                    <span class="kpi-sub" id="rep-avg-bill">Avg &#8377;0.00</span>
+                                </div>
+                            </article>
+                            <article class="kpi-card">
+                                <div class="kpi-body">
+                                    <span class="kpi-label">Discounts / Returns</span>
+                                    <strong class="kpi-value" id="rep-discounts">&#8377;0.00</strong>
+                                    <span class="kpi-sub" id="rep-return-count">0 returns</span>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-panels">
+                        <div class="panel">
+                            <div class="panel-header"><h3>Daily Sales</h3></div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr><th>Date</th><th class="num">Bills</th><th class="num">Sales</th><th class="num">GST</th><th class="num">Refunds</th><th class="num">Net</th></tr>
+                                    </thead>
+                                    <tbody id="rep-daily-body"><tr><td colspan="6" class="empty-cell">No data</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header"><h3>GST Summary</h3></div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr><th>Slab</th><th class="num">Taxable</th><th class="num">CGST</th><th class="num">SGST</th><th class="num">Tax</th></tr>
+                                    </thead>
+                                    <tbody id="rep-gst-body"><tr><td colspan="5" class="empty-cell">No data</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header"><h3>Top Items</h3></div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr><th>Product</th><th class="num">Sold</th><th class="num">Revenue</th></tr>
+                                    </thead>
+                                    <tbody id="rep-top-body"><tr><td colspan="3" class="empty-cell">No data</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header"><h3>Reorder List (&le;5)</h3></div>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr><th>Product</th><th>SKU</th><th class="num">Stock</th></tr>
+                                    </thead>
+                                    <tbody id="rep-lowstock-body"><tr><td colspan="3" class="empty-cell">All stocked</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT PRODUCT MODAL -->
+    <div id="product-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Add Item</h3>
+                <button type="button" class="btn-icon" data-close-modal="product-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="product-form" class="modal-body" novalidate>
+                <input type="hidden" id="prod-id">
+                <div class="form-grid">
+                    <div class="form-field full-span">
+                        <label for="prod-name">Product Name *</label>
+                        <input type="text" id="prod-name" class="input" maxlength="150" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="prod-sku">SKU *</label>
+                        <input type="text" id="prod-sku" class="input" maxlength="50" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="prod-barcode">Barcode *</label>
+                        <input type="text" id="prod-barcode" class="input" maxlength="50" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="prod-price">Price (&#8377;) *</label>
+                        <input type="number" id="prod-price" class="input" min="0.01" step="0.01" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="prod-stock">Stock *</label>
+                        <input type="number" id="prod-stock" class="input" min="0" step="1" value="0" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="prod-unit">Unit *</label>
+                        <input type="text" id="prod-unit" class="input" maxlength="20" placeholder="pcs, kg, pack, L" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="prod-hsn">HSN Code</label>
+                        <input type="text" id="prod-hsn" class="input" maxlength="15" placeholder="Optional">
+                    </div>
+                    <div class="form-field">
+                        <label for="prod-gst">GST Slab *</label>
+                        <select id="prod-gst" class="input">
+                            <option value="0.00">0% Exempt</option>
+                            <option value="5.00">5% GST</option>
+                            <option value="12.00">12% GST</option>
+                            <option value="18.00">18% GST</option>
+                            <option value="28.00">28% GST</option>
+                        </select>
+                    </div>
+                    <div class="form-field checkbox-field">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="prod-active" checked>
+                            <span>Active</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="product-form-error" class="form-error hidden" role="alert"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="product-modal">Cancel</button>
+                    <button type="submit" class="btn btn-emerald" id="btn-save-product">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD STOCK MODAL -->
+    <div id="stock-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="stock-modal-title">
+        <div class="modal-card modal-sm">
+            <div class="modal-header">
+                <h3 id="stock-modal-title">Restock</h3>
+                <button type="button" class="btn-icon" data-close-modal="stock-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="stock-form" class="modal-body" novalidate>
+                <input type="hidden" id="stock-prod-id">
+                <p class="stock-target"><strong id="stock-prod-name"></strong></p>
+                <p class="muted">Current: <strong id="stock-current-qty">0</strong></p>
+                <div class="form-field" style="margin-top: 12px;">
+                    <label for="stock-add-qty">Add Quantity *</label>
+                    <input type="number" id="stock-add-qty" class="input" min="1" step="1" value="10" required>
+                </div>
+                <div id="stock-form-error" class="form-error hidden" role="alert"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="stock-modal">Cancel</button>
+                    <button type="submit" class="btn btn-emerald" id="btn-save-stock">Add Stock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CREATE RETURN MODAL -->
+    <div id="return-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="return-modal-title">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <h3 id="return-modal-title">Sales Return</h3>
+                <button type="button" class="btn-icon" data-close-modal="return-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="return-form" class="modal-body" novalidate>
+                <input type="hidden" id="ret-sale-id">
+                <p class="muted" id="ret-invoice-info">Invoice: -</p>
+                <div class="table-wrap" style="margin-top: 12px;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th class="num">Bought</th>
+                                <th class="num">Returned</th>
+                                <th class="num">Avail.</th>
+                                <th class="num">Rate</th>
+                                <th class="center">Return Qty</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ret-items-body"></tbody>
+                    </table>
+                </div>
+                <div class="form-field" style="margin-top: 12px;">
+                    <label for="ret-reason">Reason</label>
+                    <input type="text" id="ret-reason" class="input" maxlength="255" placeholder="Optional reason">
+                </div>
+                <div class="summary-row summary-grand" style="margin-top: 12px;">
+                    <span>Refund Total</span>
+                    <strong id="ret-estimated-refund">&#8377;0.00</strong>
+                </div>
+                <div id="return-form-error" class="form-error hidden" role="alert"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="return-modal">Cancel</button>
+                    <button type="submit" class="btn btn-emerald" id="btn-submit-return">Confirm Refund</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PRINTABLE A4 INVOICE / CREDIT NOTE MODAL -->
+    <div id="invoice-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="invoice-modal-title">
+        <div class="invoice-dialog">
+            <div class="invoice-toolbar no-print">
+                <h3 id="invoice-modal-title">Tax Invoice (A4)</h3>
+                <div class="header-actions">
+                    <button type="button" class="btn btn-emerald btn-sm" id="btn-print-invoice">Print A4</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-close-modal="invoice-modal">Close</button>
+                </div>
+            </div>
+
+            <div id="invoice-sheet" class="invoice-sheet">
+                <div class="invoice-header">
+                    <div>
+                        <h1 class="store-title" id="inv-store-name">SUPERMARKET POS</h1>
+                        <p id="inv-store-address">Counter #1, Local Retail Store</p>
+                        <p><strong>Store GSTIN:</strong> <span id="inv-store-gstin">-</span></p>
+                    </div>
+                    <div class="invoice-meta">
+                        <div><strong id="inv-doc-type">RETAIL TAX INVOICE</strong></div>
+                        <div><strong id="inv-number-label">Invoice #:</strong> <span id="inv-number">-</span></div>
+                        <div><strong>Date:</strong> <span id="inv-date">-</span></div>
+                        <div id="inv-meta-extra"></div>
+                    </div>
+                </div>
+
+                <div id="inv-customer-block" class="invoice-customer-block hidden">
+                    <div><strong id="inv-customer-label">Bill To:</strong> <span id="inv-customer-name">-</span></div>
+                    <div><strong id="inv-customer-right-label">Customer GSTIN:</strong> <span id="inv-customer-gstin">-</span></div>
+                </div>
+
+                <hr class="invoice-divider">
+
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>Product (HSN / GST)</th>
+                            <th class="num">Qty</th>
+                            <th class="num">Rate (&#8377;)</th>
+                            <th class="num">Amount (&#8377;)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inv-items-body"></tbody>
+                </table>
+
+                <div class="invoice-totals" id="inv-totals-block"></div>
+
+                <p class="invoice-footer" id="inv-footer-text">Thank you for shopping with us!</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
